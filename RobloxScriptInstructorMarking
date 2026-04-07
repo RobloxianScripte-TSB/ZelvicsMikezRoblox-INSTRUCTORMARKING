@@ -1,0 +1,83 @@
+-- LocalScript inside StarterPlayerScripts
+
+local player = game.Players.LocalPlayer
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Create Frame (movable UI)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 140)
+frame.Position = UDim2.new(0.5, -100, 0.5, -70)
+frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+-- Create TextBox
+local textBox = Instance.new("TextBox")
+textBox.Size = UDim2.new(0, 180, 0, 40)
+textBox.Position = UDim2.new(0, 10, 0, 10)
+textBox.Text = "Type The Name..."
+textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+textBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+textBox.ClearTextOnFocus = false
+textBox.Parent = frame
+
+-- Create Pass Button
+local passButton = Instance.new("TextButton")
+passButton.Size = UDim2.new(0, 180, 0, 30)
+passButton.Position = UDim2.new(0, 10, 0, 60)
+passButton.Text = "Pass"
+passButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+passButton.BackgroundColor3 = Color3.fromRGB(0, 120, 0)
+passButton.Parent = frame
+
+-- Create Fail Button
+local failButton = Instance.new("TextButton")
+failButton.Size = UDim2.new(0, 180, 0, 30)
+failButton.Position = UDim2.new(0, 10, 0, 100)
+failButton.Text = "Fail"
+failButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+failButton.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+failButton.Parent = frame
+
+-- Function to add tag above player’s head (local-only)
+local function addTag(username, text, color)
+    local target = game.Players:FindFirstChild(username)
+    if target and target.Character and target.Character:FindFirstChild("Head") then
+        -- Remove old tag if exists
+        local oldTag = target.Character:FindFirstChild("PassTag")
+        if oldTag then oldTag:Destroy() end
+        local oldFail = target.Character:FindFirstChild("FailTag")
+        if oldFail then oldFail:Destroy() end
+
+        local billboard = Instance.new("BillboardGui")
+        billboard.Name = text .. "Tag"
+        billboard.Size = UDim2.new(0, 70, 0, 20)
+        billboard.Adornee = target.Character.Head
+        billboard.Parent = target.Character
+        billboard.AlwaysOnTop = true
+
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.new(1, 0, 1, 0)
+        label.BackgroundTransparency = 1
+        label.Text = text
+        label.TextColor3 = color
+        label.Font = Enum.Font.SourceSansBold
+        label.TextScaled = true
+        label.Parent = billboard
+    end
+end
+
+-- Button click events
+passButton.MouseButton1Click:Connect(function()
+    local username = textBox.Text
+    addTag(username, "Pass", Color3.fromRGB(0, 255, 0))
+end)
+
+failButton.MouseButton1Click:Connect(function()
+    local username = textBox.Text
+    addTag(username, "Dismissed", Color3.fromRGB(255, 0, 0))
+end)
